@@ -1,7 +1,7 @@
 {
   "name": "@mdaemon/moment-temporal",
   "type": "module",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Drop-in moment replacement backed by the Temporal API, with graceful fallback to moment when Temporal is unavailable.",
   "main": "dist/moment-temporal.umd.js",
   "module": "dist/moment-temporal.mjs",
@@ -42,6 +42,9 @@
     "url": "https://www.mdaemon.com"
   },
   "license": "LGPL-2.1",
+  "engines": {
+    "node": ">=18"
+  },
   "homepage": "https://github.com/mdaemon-technologies/moment-temporal#readme",
   "dependencies": {
     "moment": "^2.30.1",

@@ -1,10 +1,14 @@
-[![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmdaemon-technologies%2Fmoment-temporal%2Fmain%2Fpackage.json&query=%24.version&prefix=v&label=npm&color=blue)](https://www.npmjs.com/package/@mdaemon/moment-temporal) [![Static Badge](https://img.shields.io/badge/node-v18%2B-blue?style=flat&label=node&color=blue)](https://nodejs.org) [![TypeScript](https://img.shields.io/badge/TypeScript-5.8%2B-blue?logo=typescript)](https://www.typescriptlang.org/) [![install size](https://packagephobia.com/badge?p=@mdaemon/moment-temporal)](https://packagephobia.com/result?p=@mdaemon/moment-temporal) [![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmdaemon-technologies%2Fmoment-temporal%2Fmain%2Fpackage.json&query=%24.license&prefix=v&label=license&color=green)](https://github.com/mdaemon-technologies/moment-temporal/blob/main/LICENSE) [![Node.js CI](https://github.com/mdaemon-technologies/moment-temporal/actions/workflows/node.js.yml/badge.svg)](https://github.com/mdaemon-technologies/moment-temporal/actions/workflows/node.js.yml)
-
 # @mdaemon/moment-temporal
 
-A drop-in replacement for [moment](https://momentjs.com/) that is backed by the [TC39 Temporal API](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal) when one is available on the host. If Temporal is not available, the package returns the installed `moment` module unchanged so your code keeps working without any runtime changes.
+[![npm](https://img.shields.io/npm/v/@mdaemon/moment-temporal?color=blue)](https://www.npmjs.com/package/@mdaemon/moment-temporal)
+[![license](https://img.shields.io/npm/l/@mdaemon/moment-temporal?color=green)](LICENSE)
+[![node](https://img.shields.io/node/v/@mdaemon/moment-temporal)](https://nodejs.org)
+[![install size](https://packagephobia.com/badge?p=@mdaemon/moment-temporal)](https://packagephobia.com/result?p=@mdaemon/moment-temporal)
+[![CI](https://github.com/mdaemon-technologies/moment-temporal/actions/workflows/node.js.yml/badge.svg)](https://github.com/mdaemon-technologies/moment-temporal/actions/workflows/node.js.yml)
 
-[ [@mdaemon/moment-temporal on npm](https://www.npmjs.com/package/@mdaemon/moment-temporal "npm") ]
+Drop-in moment replacement backed by the Temporal API, with graceful fallback to moment when Temporal is unavailable.
+
+A drop-in replacement for [moment](https://momentjs.com/) that is backed by the [TC39 Temporal API](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal) when one is available on the host. If Temporal is not available, the package returns the installed `moment` module unchanged so your code keeps working without any runtime changes.
 
 ## How it works
 
@@ -17,22 +21,15 @@ Detection happens exactly once. No per-call branching. No feature flags.
 
 ## Install
 
-    $ npm install @mdaemon/moment-temporal --save
-
-## Node CommonJS
-
-```javascript
-const moment = require("@mdaemon/moment-temporal/dist/moment-temporal.cjs");
-
-moment().add(1, "day").format("YYYY-MM-DD");
-moment.tz("2023-06-15T12:00:00Z", "America/New_York").format("LLLL");
+```bash
+npm install @mdaemon/moment-temporal
 ```
 
-## Node / ES Modules / TypeScript
+## Usage
 
-```typescript
-import moment from "@mdaemon/moment-temporal/dist/moment-temporal.mjs";
-// or the unscoped import — bundlers pick the right output via `module`/`main`:
+### ES modules
+
+```ts
 import moment from "@mdaemon/moment-temporal";
 
 const m = moment("2023-06-15T12:00:00Z");
@@ -40,7 +37,16 @@ m.add(1, "month").subtract(3, "days");
 console.log(m.format("dddd, MMMM Do YYYY"));
 ```
 
-## Web (UMD)
+### CommonJS
+
+```js
+const moment = require("@mdaemon/moment-temporal");
+
+moment().add(1, "day").format("YYYY-MM-DD");
+moment.tz("2023-06-15T12:00:00Z", "America/New_York").format("LLLL");
+```
+
+### Browser (UMD)
 
 ```html
 <script src="/path_to_modules/dist/moment-temporal.umd.js"></script>
@@ -54,7 +60,7 @@ console.log(m.format("dddd, MMMM Do YYYY"));
 
 Native `Temporal` is not yet shipped in every runtime. If you want the Temporal-backed path everywhere, install a polyfill before importing this package:
 
-```javascript
+```js
 import { Temporal } from "@js-temporal/polyfill";
 globalThis.Temporal = Temporal;
 
@@ -74,7 +80,7 @@ The ESM build (`dist/moment-temporal.mjs`) loads `moment` and `moment-timezone` 
 
 To get the small-bundle path, install a Temporal polyfill *before* importing the package:
 
-```javascript
+```js
 // app entry (e.g. src/main.ts in a Vite app)
 import { Temporal } from "@js-temporal/polyfill";
 globalThis.Temporal = Temporal;
@@ -124,13 +130,16 @@ For byte-identical behavior across environments, install a Temporal polyfill as 
 
 ## Versioning
 
-This package is pre-1.0 (`0.x.y`) while the Temporal-backed surface stabilizes. Non-breaking additions land in minor versions; divergence-test-guarded behavior changes are breaking and bump the minor until 1.0.
+Non-breaking additions land in minor versions; divergence-test-guarded behavior changes are breaking.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-Published under the [LGPL-2.1 license](https://github.com/mdaemon-technologies/moment-temporal/blob/main/LICENSE "LGPL-2.1 License").
+Published under the [LGPL-2.1](LICENSE) license.
 
-Published by<br/>
-<b>MDaemon Technologies, Ltd.<br/>
-Simple Secure Email</b><br/>
+Published by **MDaemon Technologies, Ltd.**  
+Simple Secure Email  
 [https://www.mdaemon.com](https://www.mdaemon.com)
