@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@mdaemon/moment-temporal?color=blue)](https://www.npmjs.com/package/@mdaemon/moment-temporal)
 [![license](https://img.shields.io/npm/l/@mdaemon/moment-temporal?color=green)](LICENSE)
 [![node](https://img.shields.io/node/v/@mdaemon/moment-temporal)](https://nodejs.org)
-[![install size](https://packagephobia.com/badge?p=@mdaemon/moment-temporal)](https://packagephobia.com/result?p=@mdaemon/moment-temporal)
+[![install size](https://img.shields.io/npm/unpacked-size/@mdaemon/moment-temporal)](https://packagephobia.com/result?p=@mdaemon/moment-temporal)
 [![CI](https://github.com/mdaemon-technologies/moment-temporal/actions/workflows/node.js.yml/badge.svg)](https://github.com/mdaemon-technologies/moment-temporal/actions/workflows/node.js.yml)
 
 Drop-in moment replacement backed by the Temporal API, with graceful fallback to moment when Temporal is unavailable.
