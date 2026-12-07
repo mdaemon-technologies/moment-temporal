@@ -1,19 +1,14 @@
 /**
- * Factory — assembles the moment-shaped callable used when Temporal is
- * available. This is the single place that wires parse/timezone/locale
- * into one callable surface. Everything else lives in isolated modules
- * so each layer's Temporal-first semantics can be audited on its own.
+ * Factory — assembles moment's static surface on the shared `hooks`
+ * callable (the Temporal path's default export). The property list mirrors
+ * moment 2.30.1 plus moment-timezone's `moment.tz` namespace.
  */
 export type MomentLike = any;
 /**
- * Returns a callable that mimics the `moment` default export. Includes:
- *   - moment(input) / moment(input, format)
- *   - moment.utc, moment.unix
- *   - moment.duration
- *   - moment.isMoment, moment.isDate
- *   - moment.tz.* (guess/names/zone/setDefault/add)
- *   - moment.locale (get/set)
- *   - moment.ISO_8601 sentinel
- *   - moment.version
+ * Returns the moment-shaped callable for the Temporal path.
+ *
+ * @param rawMoment Optional real moment module. When given (the CJS/UMD
+ *   entries already load it), moment's own locale data is adopted on demand
+ *   so non-English output matches moment exactly.
  */
-export declare function createMomentTemporalFactory(): MomentLike;
+export declare function createMomentTemporalFactory(rawMoment?: any): MomentLike;

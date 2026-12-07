@@ -1,76 +1,60 @@
 /**
- * Unit normalization — moment accepts a loose vocabulary
- * ('y' | 'year' | 'years' | 'Y') for every unit-taking method. Temporal
- * uses a strict canonical set. This module is the single chokepoint that
- * maps moment's aliases to Temporal's canonical plural form, and to the
- * field name used when reading/writing on a ZonedDateTime.
+ * Unit normalization — moment's alias table, verbatim.
+ *
+ * Note that moment distinguishes `day`/`d` (day of WEEK) from `date`/`D`
+ * (day of MONTH). `add(1, 'd')` adds a day, but `get('day')` returns the
+ * weekday. This table preserves that exactly.
  */
 
-export type MomentUnit =
-  | 'year'
-  | 'month'
-  | 'week'
-  | 'isoWeek'
-  | 'day'
-  | 'hour'
-  | 'minute'
-  | 'second'
-  | 'millisecond';
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
-export type TemporalDurationUnit =
-  | 'years'
-  | 'months'
-  | 'weeks'
-  | 'days'
-  | 'hours'
-  | 'minutes'
-  | 'seconds'
-  | 'milliseconds';
+import { hasOwnProp } from './utils';
 
-const UNIT_ALIASES: Record<string, MomentUnit> = {
-  // Year
-  y: 'year', year: 'year', years: 'year', Y: 'year',
-  // Month
-  M: 'month', month: 'month', months: 'month',
-  // Week (ISO 8601 — Monday start)
-  w: 'week', week: 'week', weeks: 'week',
-  W: 'isoWeek', isoWeek: 'isoWeek', isoWeeks: 'isoWeek',
-  // Day
-  d: 'day', day: 'day', days: 'day', D: 'day', date: 'day', dates: 'day',
-  // Hour
-  h: 'hour', hour: 'hour', hours: 'hour',
-  // Minute
-  m: 'minute', minute: 'minute', minutes: 'minute',
-  // Second
-  s: 'second', second: 'second', seconds: 'second',
-  // Millisecond
-  ms: 'millisecond', millisecond: 'millisecond', milliseconds: 'millisecond',
+const aliases: Record<string, string> = {
+  D: 'date', dates: 'date', date: 'date',
+  d: 'day', days: 'day', day: 'day',
+  e: 'weekday', weekdays: 'weekday', weekday: 'weekday',
+  E: 'isoWeekday', isoweekdays: 'isoWeekday', isoweekday: 'isoWeekday',
+  DDD: 'dayOfYear', dayofyears: 'dayOfYear', dayofyear: 'dayOfYear',
+  h: 'hour', hours: 'hour', hour: 'hour',
+  ms: 'millisecond', milliseconds: 'millisecond', millisecond: 'millisecond',
+  m: 'minute', minutes: 'minute', minute: 'minute',
+  M: 'month', months: 'month', month: 'month',
+  Q: 'quarter', quarters: 'quarter', quarter: 'quarter',
+  s: 'second', seconds: 'second', second: 'second',
+  gg: 'weekYear', weekyears: 'weekYear', weekyear: 'weekYear',
+  GG: 'isoWeekYear', isoweekyears: 'isoWeekYear', isoweekyear: 'isoWeekYear',
+  w: 'week', weeks: 'week', week: 'week',
+  W: 'isoWeek', isoweeks: 'isoWeek', isoweek: 'isoWeek',
+  y: 'year', years: 'year', year: 'year',
 };
 
-/**
- * Resolve a moment-style unit alias to its canonical form. Returns
- * undefined when the alias is unrecognized — callers decide whether to
- * throw or treat as no-op (moment itself silently ignores bad units).
- */
-export function normalizeUnit(input: string | undefined): MomentUnit | undefined {
-  if (!input) return undefined;
-  return UNIT_ALIASES[input];
+export function normalizeUnits(units: any): string | undefined {
+  return typeof units === 'string' ? aliases[units] || aliases[units.toLowerCase()] : undefined;
 }
 
-/**
- * Map a canonical unit to the plural form Temporal.Duration expects.
- * Note: isoWeek maps to 'weeks' because Temporal treats all weeks as ISO.
- */
-export function toDurationUnit(unit: MomentUnit): TemporalDurationUnit {
-  switch (unit) {
-    case 'year': return 'years';
-    case 'month': return 'months';
-    case 'week':
-    case 'isoWeek': return 'weeks';
-    case 'day': return 'days';
-    case 'hour': return 'hours';
-    case 'minute': return 'minutes';
-    case 'second': return 'seconds';
-    case 'millisecond': return 'milliseconds';
+export function normalizeObjectUnits(inputObject: any): Record<string, any> {
+  const normalizedInput: Record<string, any> = {};
+  for (const prop in inputObject) {
+    if (hasOwnProp(inputObject, prop)) {
+      const normalizedProp = normalizeUnits(prop);
+      if (normalizedProp) normalizedInput[normalizedProp] = inputObject[prop];
+    }
   }
+  return normalizedInput;
+}
+
+const priorities: Record<string, number> = {
+  date: 9, day: 11, weekday: 11, isoWeekday: 11, dayOfYear: 4, hour: 13,
+  millisecond: 16, minute: 14, month: 8, quarter: 7, second: 15,
+  weekYear: 1, isoWeekYear: 1, week: 5, isoWeek: 5, year: 1,
+};
+
+export function getPrioritizedUnits(unitsObj: Record<string, any>): { unit: string; priority: number }[] {
+  const units: { unit: string; priority: number }[] = [];
+  for (const u in unitsObj) {
+    if (hasOwnProp(unitsObj, u)) units.push({ unit: u, priority: priorities[u] });
+  }
+  units.sort((a, b) => a.priority - b.priority);
+  return units;
 }

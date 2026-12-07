@@ -2,6 +2,7 @@
  * Timezone — moment.tz.* statics and instance .tz() / .utc() / .local().
  */
 
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import momentTemporal from '../moment-temporal';
 
 describe('timezone — statics', () => {
@@ -38,7 +39,7 @@ describe('timezone — statics', () => {
   });
 
   test('moment.tz.add() warns once and is a no-op', () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       momentTemporal.tz.add('Custom/Zone|CST|0|0|');
       momentTemporal.tz.add('Another/Zone|X|0|0|');
@@ -65,7 +66,7 @@ describe('timezone — instance conversion', () => {
   });
 
   test('.utc() converts to UTC', () => {
-    const m = momentTemporal.tz('2023-06-15T08:00:00-04:00[America/New_York]', 'America/New_York');
+    const m = momentTemporal.tz('2023-06-15T08:00:00', 'America/New_York');
     m.utc();
     expect(m.isUTC()).toBe(true);
     expect(m.hour()).toBe(12);

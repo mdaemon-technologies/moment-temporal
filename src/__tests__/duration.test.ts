@@ -2,6 +2,7 @@
  * Duration — asX conversions, humanize thresholds, toISOString.
  */
 
+import { describe, expect, test } from 'vitest';
 import momentTemporal from '../moment-temporal';
 
 describe('duration — construction', () => {

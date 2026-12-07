@@ -4,6 +4,7 @@
  * we preserve both so idiomatic moment code keeps working.
  */
 
+import { describe, expect, test } from 'vitest';
 import momentTemporal from '../moment-temporal';
 
 // All tests that read/write calendar fields use .utc() so assertions do
@@ -58,12 +59,14 @@ describe('manipulate — startOf / endOf', () => {
     expect(m.date()).toBe(1);
   });
 
-  test('startOf week is ISO Monday (Temporal-first)', () => {
-    // 2023-06-15 is a Thursday. ISO week starts Monday 2023-06-12.
+  test('startOf week follows the locale (Sunday for en), startOf isoWeek is Monday', () => {
+    // 2023-06-15 is a Thursday. moment's English locale starts weeks on Sunday.
     const m = momentTemporal('2023-06-15T14:00:00Z').utc().startOf('week');
-    expect(m.date()).toBe(12);
-    // Day-of-week: Monday is 1 in ISO; moment's .day() returns 1 for Monday.
-    expect(m.day()).toBe(1);
+    expect(m.date()).toBe(11);
+    expect(m.day()).toBe(0);
+    const iso = momentTemporal('2023-06-15T14:00:00Z').utc().startOf('isoWeek');
+    expect(iso.date()).toBe(12);
+    expect(iso.day()).toBe(1);
   });
 
   test('endOf day', () => {
@@ -87,7 +90,8 @@ describe('manipulate — get / set', () => {
     const m = momentTemporal.utc('2023-06-15T14:37:22Z');
     expect(m.get('year')).toBe(2023);
     expect(m.get('month')).toBe(5);
-    expect(m.get('day')).toBe(15);
+    expect(m.get('date')).toBe(15);
+    expect(m.get('day')).toBe(4); // moment: 'day' is the weekday (Thursday)
     expect(m.get('hour')).toBe(14);
   });
 

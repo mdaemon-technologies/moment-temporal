@@ -1,0 +1,20 @@
+{
+  // Emits dist/**/*.d.ts from src (tests excluded) and type-checks the
+  // published code without Node's types, which it must not depend on.
+  // scripts/build.mjs runs it before the Vite builds. skipLibCheck is off so
+  // the hand-written src/moment-temporal.d.cts (a declaration file, which
+  // skipLibCheck would skip) is checked too.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": false,
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "removeComments": false,
+    "types": []
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "src/__tests__"]
+}

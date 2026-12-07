@@ -5,6 +5,7 @@
  * output, not moment's bundled locale files.
  */
 
+import { describe, expect, test } from 'vitest';
 import momentTemporal from '../moment-temporal';
 
 describe('format — numeric tokens', () => {
@@ -60,8 +61,8 @@ describe('format — numeric tokens', () => {
   });
 
   test('Z / ZZ offset tokens', () => {
-    // Explicitly construct a zoned time so the offset is deterministic.
-    const zoned = momentTemporal('2023-06-15T12:00:00+05:30');
+    // parseZone keeps the string's offset (plain moment() converts to local time).
+    const zoned = momentTemporal.parseZone('2023-06-15T12:00:00+05:30');
     expect(zoned.format('Z')).toBe('+05:30');
     expect(zoned.format('ZZ')).toBe('+0530');
   });

@@ -5,12 +5,30 @@
  * consumer code that tests `moment.isMoment(x)` or relies on prototype
  * identity keeps working.
  *
- * This file uses jest.isolateModules + dynamic require so it can mutate
- * globalThis.Temporal and get a fresh import of the package under the
- * mutated conditions, without polluting other test files.
+ * Detection runs when an entry module is evaluated, so each test resets the
+ * module registry and imports the entry afresh under the mutated
+ * globalThis.Temporal. moment itself is an external dependency that the
+ * reset does not touch, so `import('moment')` is the same object the entry
+ * imports. Both entries are covered: the eager CJS/UMD entry and the lazy
+ * ESM entry (top-level await).
  */
 
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import realMoment from 'moment';
 import { hasTemporal } from '../detect';
+
+type Entry = { default: any };
+
+const ENTRIES: [string, () => Promise<Entry>][] = [
+  ['moment-temporal (CJS/UMD entry)', () => import('../moment-temporal')],
+  ['moment-temporal.esm (ESM entry)', () => import('../moment-temporal.esm')],
+];
+
+/** Evaluates the entry afresh, so detection runs under the current globals. */
+async function load(entry: () => Promise<Entry>) {
+  vi.resetModules();
+  return (await entry()).default;
+}
 
 describe('fallback — when Temporal is absent', () => {
   const savedTemporal = (globalThis as unknown as { Temporal?: unknown }).Temporal;
@@ -27,22 +45,14 @@ describe('fallback — when Temporal is absent', () => {
     expect(hasTemporal()).toBe(false);
   });
 
-  test('default export is identity-equal to real moment', () => {
-    jest.isolateModules(() => {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const pkg = require('../moment-temporal').default;
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const realMoment = require('moment');
-
+  describe.each(ENTRIES)('%s', (_name, entry) => {
+    test('default export is identity-equal to real moment', async () => {
       // In the fallback branch the default export must BE real moment.
-      expect(pkg).toBe(realMoment);
+      expect(await load(entry)).toBe(realMoment);
     });
-  });
 
-  test('fallback exposes moment-timezone extensions on the returned function', () => {
-    jest.isolateModules(() => {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const pkg = require('../moment-temporal').default;
+    test('fallback exposes moment-timezone extensions on the returned function', async () => {
+      const pkg = await load(entry);
       // moment-timezone extends moment with .tz(), .tz.guess(), etc.
       expect(typeof pkg.tz).toBe('function');
       expect(typeof pkg.tz.guess).toBe('function');
@@ -56,15 +66,11 @@ describe('detection — when Temporal is present', () => {
     expect(hasTemporal()).toBe(true);
   });
 
-  test('default export is NOT the raw moment function when Temporal is present', () => {
-    jest.isolateModules(() => {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const pkg = require('../moment-temporal').default;
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const realMoment = require('moment');
-      expect(pkg).not.toBe(realMoment);
-      expect(typeof pkg).toBe('function');
-      expect(typeof pkg.isMoment).toBe('function');
-    });
+  test.each(ENTRIES)('%s: default export is NOT the raw moment function', async (_name, entry) => {
+    const pkg = await load(entry);
+    expect(pkg).not.toBe(realMoment);
+    expect(typeof pkg).toBe('function');
+    expect(typeof pkg.isMoment).toBe('function');
+    expect(pkg.backend).toBe('temporal');
   });
 });

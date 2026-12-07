@@ -3,6 +3,7 @@
  * inclusivity brackets are the subtle bits.
  */
 
+import { describe, expect, test } from 'vitest';
 import momentTemporal from '../moment-temporal';
 
 describe('query — comparisons', () => {
@@ -86,9 +87,10 @@ describe('query — diff', () => {
     expect(b.diff(a, 'hours', true)).toBeCloseTo(5.5);
   });
 
-  test('diff in months (Temporal-first: uses relativeTo for precision)', () => {
-    const a = momentTemporal('2023-01-15T00:00:00Z');
-    const b = momentTemporal('2023-04-15T00:00:00Z');
+  test('diff in months (moment anchor algorithm)', () => {
+    // UTC: in local mode the result depends on the host's DST rules, as in moment.
+    const a = momentTemporal.utc('2023-01-15T00:00:00Z');
+    const b = momentTemporal.utc('2023-04-15T00:00:00Z');
     expect(b.diff(a, 'months')).toBe(3);
   });
 

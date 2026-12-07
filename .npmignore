@@ -50,9 +50,15 @@ jspm_packages/
 
 # Sources and tooling not shipped to consumers
 src/
-rollup.config.js
+vite.config.ts
+tsconfig.build.json
+test-types/
+scripts/
+smoke/
 tsconfig.json
-jest.config.ts
+vitest.config.ts
+.oxlintrc.json
+.vscode
 package-lock.json
 .gitattributes
 .gitignore

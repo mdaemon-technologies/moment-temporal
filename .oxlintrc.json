@@ -1,0 +1,83 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // `npm run lint`. Oxlint, not ESLint: typescript-eslint does not support
+  // TypeScript 7, and oxlint-tsgolint (the type-aware engine) is built on it.
+  // Keep oxlint-tsgolint's version on the installed typescript's (7.0.2xxx
+  // tracks 7.0.2). These options are here, not on the command line, so an
+  // editor lints exactly what CI does.
+  "options": {
+    "typeAware": true,
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": {
+    "builtin": true
+  },
+  "ignorePatterns": ["dist/**", "node_modules/**", "examples/**"],
+  "rules": {
+    // moment's own idiom: `x == null` covers null and undefined.
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    // moment and moment-timezone warn through console.warn / console.error;
+    // callers see those messages, so they stay.
+    "no-console": ["error", { "allow": ["warn", "error"] }],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-base-to-string": "error",
+    "typescript/restrict-template-expressions": "error",
+    // The side-effect import that loads moment-timezone onto moment.
+    "import/no-unassigned-import": ["warn", { "allow": ["moment-timezone"] }],
+    // moment's private fields (_t, _isUTC, _a, _pf, _locale, ...) are the
+    // interop contract with raw moment, not a naming accident.
+    "no-underscore-dangle": "off",
+    // The `any` policy is no-explicit-any's; the ports cast through `any`
+    // where moment's untyped inputs meet typed code.
+    "typescript/no-unsafe-type-assertion": "off",
+    // Its fix, Array#toSorted, is ES2023: not in Node 18, which the package
+    // supports, nor in the es2020 target.
+    "unicorn/no-array-sort": "off",
+    // Style: closures stay next to their one caller, as in moment.
+    "unicorn/consistent-function-scoping": "off"
+  },
+  "overrides": [
+    {
+      // Ports of moment / moment-timezone stay structurally close to the
+      // original so they can be audited against it (see CLAUDE.md). These
+      // rules flag moment's own code verbatim: `+Infinity`, `+1`,
+      // `updateInProgress === false`, `input instanceof Array`.
+      "files": ["src/wrapper/**"],
+      "rules": {
+        "unicorn/no-instanceof-builtins": "off",
+        "typescript/no-unnecessary-type-conversion": "off",
+        "typescript/no-unnecessary-boolean-literal-compare": "off"
+      }
+    },
+    {
+      "files": ["src/__tests__/**", "test-types/**"],
+      "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node", "vitest"],
+      "env": { "node": true },
+      "rules": {
+        "typescript/no-explicit-any": "off",
+        "typescript/no-non-null-assertion": "off",
+        "no-console": "off"
+      }
+    },
+    {
+      // Plain JavaScript run by Node. node:test's test() returns a promise
+      // that the runner awaits; leaving it unawaited is the idiom.
+      "files": ["smoke/**", "scripts/**"],
+      "env": { "node": true },
+      "rules": {
+        "no-console": "off",
+        "typescript/no-floating-promises": "off"
+      }
+    }
+  ]
+}

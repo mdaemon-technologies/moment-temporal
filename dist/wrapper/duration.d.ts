@@ -1,40 +1,51 @@
 /**
- * MomentDuration — thin wrapper over Temporal.Duration that exposes
- * moment's duration API: .asX() conversions, .humanize(), .toISOString().
+ * Durations — a port of moment 2.30.1's Duration.
  *
- * Temporal.Duration is authoritative for arithmetic. We only add the
- * moment-shaped surface and the English humanize thresholds.
+ * moment durations are context-free arithmetic: milliseconds, days and
+ * months are stored separately and "bubbled" into years/months/days/hours/
+ * minutes/seconds with moment's fixed 146097-days-per-400-years ratio. No
+ * time zone or calendar is involved, so the port is plain arithmetic and
+ * matches moment exactly (including `as('months')`, `humanize()` thresholds
+ * and `toISOString()`).
  */
-type TemporalDuration = any;
-export declare class MomentDuration {
-    #private;
-    constructor(input: TemporalDuration | Record<string, number> | number, localeOrUnit?: string);
-    asYears(): number;
-    asMonths(): number;
-    asWeeks(): number;
-    asDays(): number;
-    asHours(): number;
-    asMinutes(): number;
-    asSeconds(): number;
+export declare class Duration {
+    [key: string]: any;
+    constructor(duration: any);
+    isValid(): boolean;
+    abs(): this;
+    add(input: any, value?: any): this;
+    subtract(input: any, value?: any): this;
+    _bubble(): this;
+    as(units: any): number;
     asMilliseconds(): number;
-    years(): number;
-    months(): number;
-    weeks(): number;
-    days(): number;
-    hours(): number;
-    minutes(): number;
-    seconds(): number;
+    asSeconds(): number;
+    asMinutes(): number;
+    asHours(): number;
+    asDays(): number;
+    asWeeks(): number;
+    asMonths(): number;
+    asQuarters(): number;
+    asYears(): number;
+    valueOf(): number;
+    clone(): Duration;
+    get(units: any): number;
     milliseconds(): number;
+    seconds(): number;
+    minutes(): number;
+    hours(): number;
+    days(): number;
+    months(): number;
+    years(): number;
+    weeks(): number;
+    humanize(argWithSuffix?: any, argThresholds?: any): string;
     toISOString(): string;
-    /**
-     * Humanize the duration to an English phrase like "a few seconds" or
-     * "2 days". Thresholds match moment's documented defaults:
-     *   s <= 44 → "a few seconds"
-     *   45..89  → "a minute"
-     *   90..44m → "X minutes"
-     *   45m..89m → "an hour"
-     *   ...
-     */
-    humanize(withSuffix?: boolean): string;
+    toString(): string;
+    toJSON(): string;
+    locale(key?: any): any;
+    localeData(): any;
 }
-export {};
+export declare function getSetRelativeTimeRounding(roundingFunction?: any): any;
+export declare function getSetRelativeTimeThreshold(threshold: string, limit?: any): any;
+export declare function isDuration(obj: any): boolean;
+export declare function createDuration(input?: any, key?: any): Duration;
+export declare function createInvalidDuration(): Duration;

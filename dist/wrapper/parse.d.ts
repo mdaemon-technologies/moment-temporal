@@ -1,33 +1,33 @@
 /**
- * Parse — dispatches moment-style inputs to a Temporal.ZonedDateTime.
+ * Creation and parsing — a port of moment 2.30.1's construction pipeline.
  *
- * Temporal-first semantics: anything Temporal refuses becomes an invalid
- * MomentTemporal (matching moment's .isValid() === false contract). We do
- * NOT attempt moment's loose fallback parser for human-readable strings
- * that aren't ISO 8601 — strict parsing is a deliberate divergence.
+ * Inputs flow exactly as in moment: ISO 8601 (all of moment's extended and
+ * basic forms, week and ordinal dates), RFC 2822, ASP.NET JSON dates,
+ * format strings (`moment(str, 'DD/MM/YYYY')`, format arrays, strict mode),
+ * arrays, objects, Dates, numbers, other moments, and finally moment's
+ * deprecated `Date`-constructor fallback.
  *
- * Supported input shapes (mirrors moment):
- *   - undefined/no-args       → "now"
- *   - number                  → epoch milliseconds
- *   - Date                    → from .getTime()
- *   - string                  → ISO 8601 via Temporal.ZonedDateTime.from
- *                               or PlainDateTime.from for naive strings
- *   - number[]                → [Y, M, D, h, m, s, ms]  (month is 0-indexed)
- *   - plain object            → { year, month, day, hour, minute, second, ms }
- *   - MomentTemporal          → clone
+ * The parsers produce wall-clock fields (`config._a`) plus an optional
+ * offset (`config._tzm`). Converting wall-clock fields to an instant is the
+ * only time-zone-dependent step, and it goes through Temporal (zone.ts).
  */
 import { MomentTemporal } from './moment-temporal-class';
-/** Used by moment.tz.setDefault — module-wide fallback zone. */
-export declare function setDefaultTimezone(tz: string | undefined): void;
-export declare function getDefaultTimezone(): string;
-/**
- * Entry point used by the factory. Accepts the same varargs moment's
- * default export accepts.
- */
-export declare function parseInput(args: unknown[]): MomentTemporal;
-/** moment.unix(sec) — seconds since epoch. */
-export declare function parseUnix(seconds: number): MomentTemporal;
-/** moment.utc(...) — same inputs as moment(), but force UTC timezone. */
-export declare function parseUtc(args: unknown[]): MomentTemporal;
-/** moment.tz(input, zone) — parse then convert to the given zone. */
-export declare function parseTz(args: unknown[]): MomentTemporal;
+/** ECMAScript TimeClip: what `new Date(x).getTime()` would hold. */
+export declare function timeClip(t: number): number;
+export declare const matchOffset: RegExp;
+export declare const matchShortOffset: RegExp;
+export declare function defaultParsingFlags(): any;
+export declare function getParsingFlags(m: any): any;
+/** moment's isValid(m) for both configs (epoch in `_d`) and instances (`_t`). */
+export declare function isValidConfig(m: any): boolean;
+export declare function offsetFromString(matcher: RegExp, string: any): number | null;
+/** Wall-clock fields (Date-style overflow) → instant in the host zone. */
+export declare function localWallToEpoch(wallMs: number): number;
+export declare const ISO_8601: () => void;
+export declare const RFC_2822: () => void;
+export declare function configFromStringAndFormat(config: any): void;
+export declare function prepareConfig(config: any): any;
+export declare function createLocalOrUTC(input: any, format: any, locale: any, strict: any, isUTC: boolean): MomentTemporal;
+export declare function createLocal(input?: any, format?: any, locale?: any, strict?: any): MomentTemporal;
+export declare function createUTC(input?: any, format?: any, locale?: any, strict?: any): MomentTemporal;
+export declare function createInvalid(flags?: any): MomentTemporal;

@@ -1,26 +1,12 @@
 /**
- * Timezone statics — moment.tz.* surface.
+ * moment.tz — moment-timezone's static surface, backed by Temporal.
  *
- * All state (default zone, guess result) goes through Temporal APIs and
- * Intl.supportedValuesOf. Custom zones via moment.tz.add() are not
- * supported — Temporal only reads the host's IANA database.
+ * `moment.tz(input..., zone)` keeps moment-timezone's semantics: inputs that
+ * carry no offset are read as wall-clock time IN the zone; inputs with an
+ * offset (or instants such as numbers and Dates) are converted to it.
+ *
+ * Zone data comes from the host's IANA database via Temporal, so
+ * `tz.add()`, `tz.link()` and `tz.load()` cannot add zones; they warn once
+ * and do nothing. That is one of the documented differences.
  */
-import { getDefaultTimezone } from './parse';
-export interface TzStatics {
-    (input?: unknown, zone?: string): unknown;
-    guess(): string;
-    names(): string[];
-    zone(name: string): TzZoneInfo | null;
-    setDefault(name: string | undefined): void;
-    add(..._args: unknown[]): void;
-}
-export interface TzZoneInfo {
-    name: string;
-    abbr(timestamp: number): string;
-}
-/**
- * Build the tz.* namespace object. Consumers mutate this via setDefault;
- * reads go directly to Temporal.Now / Intl where possible.
- */
-export declare function createTzStatics(callable: (input: unknown, zone: string) => unknown): TzStatics;
-export { getDefaultTimezone };
+export declare function createTz(): any;

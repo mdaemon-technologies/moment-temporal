@@ -1,48 +1,54 @@
 /**
  * @mdaemon/moment-temporal — ESM entry with lazy moment loading.
  *
- * This file is the input for the `dist/moment-temporal.mjs` Rollup build.
- * It exists as a separate entry from `moment-temporal.ts` specifically so
- * modern ESM bundlers (Vite, Rollup, Webpack 5+) can treat `moment` as a
- * code-split chunk that is only fetched when the fallback path actually
- * runs.
+ * This file is the input for the `dist/moment-temporal.mjs` build.
+ * It exists as a separate entry from `moment-temporal.ts` so modern ESM
+ * bundlers (Vite, Rollup, Webpack 5+) can treat `moment` as a code-split
+ * chunk that is only fetched when the fallback path actually runs.
  *
- * The trick: `await import('moment')` is a dynamic import expression, and
- * bundlers emit dynamic imports as separate chunks. Combined with
- * top-level await, the default export is still a synchronous value from
- * the consumer's point of view — the import of this module resolves only
- * after the chosen branch has settled.
+ * `await import('moment')` is a dynamic import; bundlers emit it as a
+ * separate chunk. With top-level await, the default export is still a
+ * synchronous value from the consumer's point of view.
  *
- * Consumers with a Temporal polyfill installed *before* this module is
- * imported will never trigger the dynamic branch, and their bundler will
- * never network-fetch the moment chunk. Consumers without Temporal pay
- * one extra round-trip to load the moment chunk, then the API is
- * identical to raw moment.
+ * IMPORTANT — detection runs when this module is evaluated. ES imports are
+ * hoisted, so a polyfill assignment written in the same file as the import
+ * runs too late:
  *
- * CJS and UMD builds use `moment-temporal.ts` instead, which eagerly
- * imports moment the traditional way. Top-level await is not valid in
- * CJS, and CJS consumers are typically Node backends where bundle size
- * is less of a concern.
+ *   import { Temporal } from '@js-temporal/polyfill';
+ *   globalThis.Temporal = Temporal;          // runs AFTER moment-temporal loaded
+ *   import moment from '@mdaemon/moment-temporal';
+ *
+ * Install the polyfill from a separate module imported first (see README).
+ *
+ * CJS and UMD builds use `moment-temporal.ts`, which imports moment eagerly.
  */
 
+import type moment from 'moment';
 import { hasTemporal } from './detect';
 import { createMomentTemporalFactory } from './wrapper/factory';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let api: any;
+export type MomentTemporalStatic = typeof moment & {
+  /** 'temporal' on the Temporal path; undefined when the export is raw moment. */
+  backend?: 'temporal';
+};
+
+let api: MomentTemporalStatic;
 
 if (hasTemporal()) {
-  // Fast path — no moment, no moment-timezone, no dynamic import. The
-  // bundler can see that this branch does not reference moment and will
-  // not pull it into the initial chunk.
-  api = createMomentTemporalFactory();
+  // Fast path — no moment, no moment-timezone, no dynamic import. If a page
+  // already exposes moment as a global (script tags), reuse its locale data.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const globalMoment = (globalThis as any).moment;
+  api = createMomentTemporalFactory(
+    globalMoment && typeof globalMoment.localeData === 'function' ? globalMoment : undefined,
+  );
 } else {
-  // Lazy path — dynamic imports become separate chunks under Vite/Rollup/
-  // Webpack. moment-timezone must be awaited *after* moment because it
-  // augments moment's prototype as a side effect of being loaded.
+  // Lazy path — moment-timezone must load after moment because it augments
+  // moment as a side effect of being loaded.
   const momentModule = await import('moment');
   await import('moment-timezone');
-  api = momentModule.default ?? momentModule;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  api = ((momentModule as any).default ?? momentModule) as MomentTemporalStatic;
 }
 
 export default api;

@@ -3,6 +3,7 @@
  * MomentTemporal (or an invalid instance when Temporal refuses).
  */
 
+import { describe, expect, test, vi } from 'vitest';
 import momentTemporal from '../moment-temporal';
 
 describe('parse — input dispatch', () => {
@@ -32,7 +33,8 @@ describe('parse — input dispatch', () => {
   });
 
   test('ISO 8601 string with Z', () => {
-    const m = momentTemporal('2023-06-15T12:30:45Z');
+    // utc(): plain moment() converts to the host zone, where the date can differ.
+    const m = momentTemporal.utc('2023-06-15T12:30:45Z');
     expect(m.isValid()).toBe(true);
     expect(m.year()).toBe(2023);
     expect(m.month()).toBe(5); // 0-indexed
@@ -44,10 +46,14 @@ describe('parse — input dispatch', () => {
     expect(m.isValid()).toBe(true);
   });
 
-  test('ZonedDateTime bracketed annotation', () => {
-    const m = momentTemporal('2023-06-15T12:30:45-04:00[America/New_York]');
-    expect(m.isValid()).toBe(true);
-    expect(m.year()).toBe(2023);
+  test('RFC 9557 bracketed zone annotations are not moment syntax (invalid, as in moment)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const m = momentTemporal('2023-06-15T12:30:45-04:00[America/New_York]');
+      expect(m.isValid()).toBe(false);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   test('date-only string', () => {
